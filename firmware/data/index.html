@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cooler Monitor</title>
+    <link rel="stylesheet" href="styles.css">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cooler Monitor">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-nav">
+                <h1>❄️ Cooler Monitor</h1>
+                <div class="status-indicator" id="connectionStatus">
+                    <span class="dot offline"></span>
+                    <span id="statusText">Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <!-- Top: Sensor Controls (Full Width) -->
+            <section class="quadrant sensor-controls full-width">
+                <h3 class="sensor-title">Sensor Inputs</h3>
+                <div class="sensor-inputs-grid">
+                    <div class="sensor-input-group">
+                        <label for="ambientTemp">Amb Temp (°F)</label>
+                        <input type="number" id="ambientTemp" step="0.1" placeholder="--" value="100">
+                        <label for="ambientRelHum">Amb RH (%)</label>
+                        <input type="number" id="ambientRelHum" step="0.1" placeholder="--" value="100">
+                        <label for="ambientAbsHum">Amb AH (g/m³)</label>
+                        <input type="number" id="ambientAbsHum" step="0.1" placeholder="--" value="100">
+                    </div>
+                    <div class="sensor-input-group">
+                        <label>Temp Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="tempChangeAmbIn-stored">--</div>
+                            <div class="readonly-field-part" id="tempChangeAmbIn">--</div>
+                            <div class="readonly-field-part" id="tempChangeAmbIn-diff">--</div>
+                        </div>
+                        <label>RH Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="rhChangeAmbIn-stored">--</div>
+                            <div class="readonly-field-part" id="rhChangeAmbIn">--</div>
+                            <div class="readonly-field-part" id="rhChangeAmbIn-diff">--</div>
+                        </div>
+                        <label>AH Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="ahChangeAmbIn-stored">--</div>
+                            <div class="readonly-field-part" id="ahChangeAmbIn">--</div>
+                            <div class="readonly-field-part" id="ahChangeAmbIn-diff">--</div>
+                        </div>
+                    </div>
+                    <div class="sensor-input-group">
+                        <label for="insideTemp">Inside Temp (°F)</label>
+                        <input type="number" id="insideTemp" step="0.1" placeholder="--" value="100">
+                        <label for="insideRelHum">Inside RH (%)</label>
+                        <input type="number" id="insideRelHum" step="0.1" placeholder="--" value="100">
+                        <label for="insideAbsHum">Inside AH (g/m³)</label>
+                        <input type="number" id="insideAbsHum" step="0.1" placeholder="--" value="100">
+                    </div>
+                    <div class="sensor-input-group">
+                        <label>Temp Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="tempChangeInOut-stored">--</div>
+                            <div class="readonly-field-part" id="tempChangeInOut">--</div>
+                            <div class="readonly-field-part" id="tempChangeInOut-diff">--</div>
+                        </div>
+                        <label>RH Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="rhChangeInOut-stored">--</div>
+                            <div class="readonly-field-part" id="rhChangeInOut">--</div>
+                            <div class="readonly-field-part" id="rhChangeInOut-diff">--</div>
+                        </div>
+                        <label>AH Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="ahChangeInOut-stored">--</div>
+                            <div class="readonly-field-part" id="ahChangeInOut">--</div>
+                            <div class="readonly-field-part" id="ahChangeInOut-diff">--</div>
+                        </div>
+                    </div>
+                    <div class="sensor-input-group">
+                        <label>Temp Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="tempChangeInOut2-stored">--</div>
+                            <div class="readonly-field-part" id="tempChangeInOut2">--</div>
+                            <div class="readonly-field-part" id="tempChangeInOut2-diff">--</div>
+                        </div>
+                        <label>RH Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="rhChangeInOut2-stored">--</div>
+                            <div class="readonly-field-part" id="rhChangeInOut2">--</div>
+                            <div class="readonly-field-part" id="rhChangeInOut2-diff">--</div>
+                        </div>
+                        <label>AH Δ (%)</label>
+                        <div class="readonly-field-group">
+                            <div class="readonly-field-part" id="ahChangeInOut2-stored">--</div>
+                            <div class="readonly-field-part" id="ahChangeInOut2">--</div>
+                            <div class="readonly-field-part" id="ahChangeInOut2-diff">--</div>
+                        </div>
+                    </div>
+                    <div class="sensor-input-group">
+                        <label for="outputTemp">Out Temp (°F)</label>
+                        <input type="number" id="outputTemp" step="0.1" placeholder="--" value="100">
+                        <label for="outputRelHum">Out RH (%)</label>
+                        <input type="number" id="outputRelHum" step="0.1" placeholder="--" value="100">
+                        <label for="outputAbsHum">Out AH (g/m³)</label>
+                        <input type="number" id="outputAbsHum" step="0.1" placeholder="--" value="100">
+                    </div>
+                    <div class="sensor-input-group">
+                        <label for="waterTemp">Water Temp (°F)</label>
+                        <input type="number" id="waterTemp" step="0.1" placeholder="--" value="100">
+                        <label for="waterOpacity">WQ Opacity</label>
+                        <input type="number" id="waterOpacity" step="0.1" placeholder="--" value="100">
+                        <label for="waterOther">WQ Other</label>
+                        <input type="number" id="waterOther" step="0.1" placeholder="--" value="100">
+                    </div>
+                </div>
+                <div class="reset-button-container">
+                    <button id="resetButton" class="btn btn-reset">Reset All to 0°F</button>
+                    <button id="baselineButton" class="btn btn-baseline">Set Baseline</button>
+                </div>
+            </section>
+
+            <!-- Bottom: Cooler Cross-Section (Full Width) -->
+            <section class="quadrant cooler-section full-width">
+                <div id="mouseCoords" style="position: fixed; bottom: 10px; left: 10px; background: rgba(0,0,0,0.8); color: #0f0; padding: 10px; font-family: monospace; font-size: 14px; z-index: 9999; border: 1px solid #0f0; border-radius: 4px;">
+                    X: <span id="mouseX">0</span> Y: <span id="mouseY">0</span>
+                </div>
+                <div class="cooler-container">
+                    <!-- Connection wires overlay -->
+                    <svg id="connectionArrows" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10;">
+                        <!-- Wire 1: From outside output sensor to PCB-1 pin 1 -->
+                        <path d="M 168,186 L 40,186 L 16,661 L 150,661" stroke="#FFD700" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 3: From (180,219) to (146,678) -->
+                        <path d="M 180,219 L 120,219 L 120,665 L 146,665 L 146,678" stroke="#00FFFF" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 4: From (388,87) to (139,724) -->
+                        <path d="M 388,87 L 328,87 L 328,700 L 139,700 L 139,724" stroke="#FF0000" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 6: From (403,72) to (137,740) -->
+                        <path d="M 403,72 L 343,72 L 343,716 L 137,716 L 137,740" stroke="#FF00FF" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 7: From (610,163) to (390,775) -->
+                        <path d="M 610,163 L 557,163 L 558,778 L 390,775" stroke="#FFD700" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 9: Multi-segment path -->
+                        <path d="M 629,153 L 792,153 L 792,468 L 620,468 L 442,537 L 442,758 L 386,758" stroke="#00FFFF" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 10: From (388,442) to (388,708) -->
+                        <path d="M 388,442 L 430,491 L 430,710 L 388,708" stroke="#FF0000" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 11: From (397,440) to (389,693) -->
+                        <path d="M 397,440 L 437,489 L 437,695 L 389,693" stroke="#0066FF" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 12: From (372,442) to (385,724) -->
+                        <path d="M 372,442 L 418,492 L 423,724 L 385,724" stroke="#FF00FF" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- ESP NOW communication line between PCB-2 and PCB-3 -->
+                        <path d="M 788,555 Q 866,565 945,555" stroke="#00AAFF" stroke-width="2" fill="none" stroke-dasharray="3,3" opacity="0.6"/>
+                        <path d="M 788,560 Q 866,570 945,560" stroke="#00AAFF" stroke-width="2" fill="none" stroke-dasharray="3,3" opacity="0.6"/>
+                        <path d="M 788,565 Q 866,575 945,565" stroke="#00AAFF" stroke-width="2" fill="none" stroke-dasharray="3,3" opacity="0.6"/>
+                        <text x="866" y="595" text-anchor="middle" fill="#00AAFF" font-size="14" font-weight="bold">ESP NOW</text>
+                        <!-- Wire 13: I2C SDA - GPIO32 (Pin 8) -->
+                        <path d="M 145,692 L 96,692 L 96,933 L 468,933 L 468,742 L 502,742" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Wire 14: I2C SCL - GPIO33 (Pin 9) -->
+                        <path d="M 147,708 L 117,708 L 117,951 L 488,951 L 488,755 L 504,755" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <!-- Label: Input T -->
+                        <text x="42" y="299" fill="#FFD700" font-size="12" font-weight="bold">Input T</text>
+                        <!-- Label: Input H -->
+                        <text x="128" y="469" fill="#FFD700" font-size="12" font-weight="bold">Input H</text>
+                        <!-- Label: Inside H -->
+                        <text x="413" y="66" fill="#FFD700" font-size="12" font-weight="bold">Inside H</text>
+                        <!-- Label: Inside T -->
+                        <text x="413" y="86" fill="#FFD700" font-size="12" font-weight="bold">Inside T</text>
+                        <!-- Label: Out T -->
+                        <text x="569" y="452" fill="#FFD700" font-size="12" font-weight="bold">Out T</text>
+                        <!-- Label: Out H -->
+                        <text x="693" y="448" fill="#FFD700" font-size="12" font-weight="bold">Out H</text>
+                        <!-- Label: Water T -->
+                        <text x="404" y="463" fill="#FFD700" font-size="12" font-weight="bold">Water T</text>
+                        <!-- Label: Water Turb. -->
+                        <text x="427" y="474" fill="#FFD700" font-size="12" font-weight="bold">Water Turb.</text>
+                        <!-- Label: Water Salts -->
+                        <text x="443" y="484" fill="#FFD700" font-size="12" font-weight="bold">Water Salts</text>
+                        <!-- Label: I2C Cable -->
+                        <text x="254" y="910" fill="#FFD700" font-size="12" font-weight="bold">I2C Cable</text>
+                    </svg>
+                    <div class="left-column">
+                        <div class="cooler-diagram">
+                            <h3 class="cooler-title">Evaporative Cooler</h3>
+                            <svg id="coolerSvg" viewBox="-110 0 620 400" xmlns="http://www.w3.org/2000/svg">
+                                <!-- SVG will be populated by JavaScript -->
+                            </svg>
+                        </div>
+                        <div class="pcb-1-container">
+                            <h4 class="esp32-title">PCB-1</h4>
+                            <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                                <!-- ESP32-WROOM-32 Chip -->
+                                <rect x="50" y="20" width="100" height="150" fill="#2C2C2C" stroke="#1A1A1A" stroke-width="2" rx="3"/>
+                                <!-- Metal shield -->
+                                <rect x="55" y="25" width="90" height="140" fill="#C0C0C0" stroke="#808080" stroke-width="1" rx="2"/>
+                                <!-- Label area -->
+                                <rect x="60" y="35" width="80" height="30" fill="#1A1A1A" rx="1"/>
+                                <text x="100" y="50" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold" font-family="monospace">ESP32</text>
+                                <text x="100" y="60" text-anchor="middle" fill="#FFFFFF" font-size="8" font-family="monospace">WROOM-32</text>
+                                <!-- Antenna pattern -->
+                                <rect x="60" y="70" width="80" height="85" fill="#B8B8B8" rx="1"/>
+                                <path d="M 65,75 Q 80,90 65,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 70,75 Q 85,90 70,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 75,75 Q 90,90 75,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 80,75 Q 95,90 80,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 85,75 Q 100,90 85,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 90,75 Q 105,90 90,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 95,75 Q 110,90 95,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 100,75 Q 115,90 100,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 105,75 Q 120,90 105,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 110,75 Q 125,90 110,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 115,75 Q 130,90 115,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <path d="M 120,75 Q 135,90 120,105" stroke="#808080" fill="none" stroke-width="1"/>
+                                <!-- WiFi symbol -->
+                                <g transform="translate(100, 130)">
+                                    <path d="M -20,-10 Q 0,-20 20,-10" stroke="#4a9eff" fill="none" stroke-width="2"/>
+                                    <path d="M -12,-5 Q 0,-10 12,-5" stroke="#4a9eff" fill="none" stroke-width="2"/>
+                                    <circle cx="0" cy="0" r="2" fill="#4a9eff"/>
+                                </g>
+                                <!-- Pins on left with labels -->
+                                <g id="leftPins">
+                                    <rect x="42" y="30" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="33" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">1</text>
+                                    <rect x="42" y="40" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="43" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">2</text>
+                                    <rect x="42" y="50" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="53" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">3</text>
+                                    <rect x="42" y="60" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="63" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">4</text>
+                                    <rect x="42" y="70" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="73" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">5</text>
+                                    <rect x="42" y="80" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="83" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">6</text>
+                                    <rect x="42" y="90" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="93" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">7</text>
+                                    <rect x="42" y="100" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="103" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">8</text>
+                                    <rect x="42" y="110" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="113" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">9</text>
+                                    <rect x="42" y="120" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="123" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">10</text>
+                                    <rect x="42" y="130" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="133" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">11</text>
+                                    <rect x="42" y="140" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="143" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">12</text>
+                                    <rect x="42" y="150" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="153" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">13</text>
+                                    <rect x="42" y="160" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="38" y="163" text-anchor="end" fill="var(--text-primary)" font-size="7" font-weight="bold">14</text>
+                                </g>
+                                <!-- Pins on right with labels -->
+                                <g id="rightPins">
+                                    <rect x="150" y="30" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="33" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">38</text>
+                                    <rect x="150" y="40" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="43" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">37</text>
+                                    <rect x="150" y="50" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="53" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">36</text>
+                                    <rect x="150" y="60" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="63" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">35</text>
+                                    <rect x="150" y="70" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="73" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">34</text>
+                                    <rect x="150" y="80" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="83" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">33</text>
+                                    <rect x="150" y="90" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="93" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">32</text>
+                                    <rect x="150" y="100" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="103" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">31</text>
+                                    <rect x="150" y="110" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="113" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">30</text>
+                                    <rect x="150" y="120" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="123" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">29</text>
+                                    <rect x="150" y="130" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="133" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">28</text>
+                                    <rect x="150" y="140" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="143" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">27</text>
+                                    <rect x="150" y="150" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="153" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">26</text>
+                                    <rect x="150" y="160" width="8" height="3" fill="#D4AF37"/>
+                                    <text x="162" y="163" text-anchor="start" fill="var(--text-primary)" font-size="7" font-weight="bold">25</text>
+                                </g>
+                                <!-- Label below -->
+                                <text x="100" y="190" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="bold">ESP32-WROOM-32</text>
+                                <text x="100" y="205" text-anchor="middle" fill="var(--text-secondary)" font-size="10">WiFi + Bluetooth Module</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="middle-column">
+                        <div class="esp32-chip">
+                        <div>
+                            <h4 class="esp32-title">PCB-2</h4>
+                            <svg viewBox="-30 0 270 320" xmlns="http://www.w3.org/2000/svg">
+                            <!-- ESP32-3248S035 Development Board (Back Side) -->
+                            <!-- Define arrow marker for connector indicators -->
+                            <defs>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="5" refY="3" orient="auto">
+                                    <polygon points="0 0, 10 3, 0 6" fill="#FFD700"/>
+                                </marker>
+                            </defs>
+
+                            <!-- PCB Board -->
+                            <rect x="20" y="20" width="200" height="280" fill="#1B5E20" stroke="#0D3D13" stroke-width="2" rx="4"/>
+
+                            <!-- LCD Connector Area (back side view) -->
+                            <rect x="30" y="30" width="180" height="35" fill="#2A2A2A" stroke="#1A1A1A" stroke-width="1" rx="1"/>
+                            <text x="120" y="47" text-anchor="middle" fill="#C0C0C0" font-size="9" font-weight="bold">LCD FPC Connector</text>
+                            <text x="120" y="57" text-anchor="middle" fill="#999999" font-size="6">40-Pin 0.5mm Pitch</text>
+                            <!-- Connector indicator arrow -->
+                            <path d="M 120,25 L 120,30" stroke="#FFD700" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                            <!-- ESP32 Module (Prominent) -->
+                            <rect x="60" y="80" width="100" height="80" fill="#2C2C2C" stroke="#1A1A1A" stroke-width="2" rx="3"/>
+                            <rect x="65" y="85" width="90" height="70" fill="#C0C0C0" stroke="#808080" stroke-width="1" rx="2"/>
+                            <rect x="70" y="95" width="80" height="20" fill="#1A1A1A" rx="1"/>
+                            <text x="110" y="106" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="bold">ESP32</text>
+                            <text x="110" y="113" text-anchor="middle" fill="#FFFFFF" font-size="7">WROOM-32</text>
+                            <!-- Antenna pattern -->
+                            <rect x="70" y="120" width="80" height="30" fill="#B8B8B8" rx="1"/>
+                            <path d="M 75,125 Q 85,135 75,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 80,125 Q 90,135 80,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 85,125 Q 95,135 85,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 90,125 Q 100,135 90,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 95,125 Q 105,135 95,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 100,125 Q 110,135 100,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 105,125 Q 115,135 105,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 110,125 Q 120,135 110,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 115,125 Q 125,135 115,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 120,125 Q 130,135 120,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 125,125 Q 135,135 125,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+                            <path d="M 130,125 Q 140,135 130,145" stroke="#808080" fill="none" stroke-width="0.5"/>
+
+                            <!-- Touch Controller IC -->
+                            <rect x="40" y="175" width="30" height="30" fill="#1A1A1A" stroke="#0A0A0A" stroke-width="1"/>
+                            <text x="55" y="193" text-anchor="middle" fill="#C0C0C0" font-size="6" font-weight="bold">GT911</text>
+                            <text x="55" y="199" text-anchor="middle" fill="#999999" font-size="5">Touch</text>
+
+                            <!-- LCD Driver IC -->
+                            <rect x="150" y="175" width="30" height="30" fill="#1A1A1A" stroke="#0A0A0A" stroke-width="1"/>
+                            <text x="165" y="193" text-anchor="middle" fill="#C0C0C0" font-size="6" font-weight="bold">ILI9488</text>
+                            <text x="165" y="199" text-anchor="middle" fill="#999999" font-size="5">LCD</text>
+
+                            <!-- SD Card Slot -->
+                            <rect x="85" y="215" width="50" height="30" fill="#4A4A4A" stroke="#2A2A2A" stroke-width="1" rx="2"/>
+                            <rect x="90" y="220" width="40" height="20" fill="#2A2A2A" stroke="#1A1A1A" stroke-width="1"/>
+                            <text x="110" y="230" text-anchor="middle" fill="#C0C0C0" font-size="8" font-weight="bold">SD CARD</text>
+                            <text x="110" y="238" text-anchor="middle" fill="#999999" font-size="5">Micro SD Slot</text>
+                            <!-- Connector label with line -->
+                            <line x1="135" y1="230" x2="155" y2="230" stroke="#FFD700" stroke-width="1"/>
+                            <text x="158" y="233" text-anchor="start" fill="#FFD700" font-size="7" font-weight="bold">uSD</text>
+
+                            <!-- Power Components -->
+                            <rect x="35" y="250" width="20" height="15" fill="#1A1A1A" stroke="#0A0A0A" stroke-width="1"/>
+                            <text x="45" y="260" text-anchor="middle" fill="#999999" font-size="6">AMS</text>
+                            <rect x="35" y="270" width="20" height="15" fill="#1A1A1A" stroke="#0A0A0A" stroke-width="1"/>
+                            <text x="45" y="280" text-anchor="middle" fill="#999999" font-size="6">5V</text>
+                            <!-- Power input label -->
+                            <line x1="55" y1="277" x2="70" y2="277" stroke="#FFD700" stroke-width="1"/>
+                            <text x="73" y="280" text-anchor="start" fill="#FFD700" font-size="7" font-weight="bold">PWR IN</text>
+
+                            <!-- Power LEDs -->
+                            <circle cx="165" y="255" r="3" fill="#ff0000"/>
+                            <text x="172" y="258" text-anchor="start" fill="var(--text-primary)" font-size="7">PWR</text>
+                            <circle cx="185" y="255" r="3" fill="#00ff00"/>
+                            <text x="192" y="258" text-anchor="start" fill="var(--text-primary)" font-size="7">TXD</text>
+
+                            <!-- USB Port -->
+                            <rect x="18" y="135" width="4" height="15" fill="#C0C0C0" stroke="#808080" stroke-width="1"/>
+                            <rect x="19" y="138" width="2" height="9" fill="#1A1A1A"/>
+                            <text x="10" y="143" text-anchor="end" fill="var(--text-primary)" font-size="8" font-weight="bold">USB</text>
+                            <text x="10" y="150" text-anchor="end" fill="#999999" font-size="5">Micro</text>
+
+                            <!-- Pin Header Labels -->
+                            <text x="-22" y="125" text-anchor="middle" fill="#FFD700" font-size="7" font-weight="bold" transform="rotate(-90, -22, 125)">GPIO HEADER</text>
+                            <text x="248" y="125" text-anchor="middle" fill="#FFD700" font-size="7" font-weight="bold" transform="rotate(90, 248, 125)">GPIO HEADER</text>
+
+                            <!-- Pin headers on sides with labels -->
+                            <g id="leftPinsBoard">
+                                <rect x="18" y="50" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="52" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">3V3</text>
+                                <rect x="18" y="60" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="62" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">GND</text>
+                                <rect x="18" y="70" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="72" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO2</text>
+                                <rect x="18" y="80" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="82" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO4</text>
+                                <rect x="18" y="90" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="92" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO16</text>
+                                <rect x="18" y="100" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="102" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO17</text>
+                                <rect x="18" y="110" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="112" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO5</text>
+                                <rect x="18" y="120" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="122" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO18</text>
+                                <rect x="18" y="155" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="157" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO19</text>
+                                <rect x="18" y="165" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="167" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO21</text>
+                                <rect x="18" y="175" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="177" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO22</text>
+                                <rect x="18" y="185" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="187" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO23</text>
+                            </g>
+
+                            <g id="rightPinsBoard">
+                                <rect x="218" y="50" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="52" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">GND</text>
+                                <rect x="218" y="60" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="62" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">RX</text>
+                                <rect x="218" y="70" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="72" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">TX</text>
+                                <rect x="218" y="80" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="82" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO15</text>
+                                <rect x="218" y="90" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="92" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO13</text>
+                                <rect x="218" y="100" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="102" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO12</text>
+                                <rect x="218" y="110" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="112" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO14</text>
+                                <rect x="218" y="120" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="122" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO27</text>
+                                <rect x="218" y="155" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="157" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO26</text>
+                                <rect x="218" y="165" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="167" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO25</text>
+                                <rect x="218" y="175" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="177" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO33</text>
+                                <rect x="218" y="185" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="187" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO32</text>
+                            </g>
+
+                            <!-- Board Labels -->
+                            <text x="120" y="295" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="bold">ESP32-3248S035 (Back)</text>
+                            <text x="120" y="310" text-anchor="middle" fill="var(--text-secondary)" font-size="9">3.5" Display Development Board</text>
+                        </svg>
+                        </div>
+                        <div>
+                            <h4 class="esp32-title">PCB-3</h4>
+                            <svg viewBox="-30 0 270 320" xmlns="http://www.w3.org/2000/svg">
+                            <!-- ESP32-3248S035 Development Board (Display Side) -->
+
+                            <!-- PCB Board -->
+                            <rect x="20" y="20" width="200" height="280" fill="#1B5E20" stroke="#0D3D13" stroke-width="2" rx="4"/>
+
+                            <!-- 3.5" LCD Display -->
+                            <rect x="35" y="35" width="170" height="230" fill="#1A1A1A" stroke="#0A0A0A" stroke-width="2" rx="2"/>
+                            <!-- Display bezel -->
+                            <rect x="40" y="40" width="160" height="220" fill="#000000" stroke="#2A2A2A" stroke-width="1"/>
+                            <!-- Screen area (off state) -->
+                            <rect x="45" y="45" width="150" height="210" fill="#0A0A1A" stroke="#1A1A2A" stroke-width="1"/>
+
+                            <!-- Display info overlay -->
+                            <text x="120" y="140" text-anchor="middle" fill="#1A3A5A" font-size="24" font-weight="bold" opacity="0.3">3.5"</text>
+                            <text x="120" y="160" text-anchor="middle" fill="#1A3A5A" font-size="16" opacity="0.3">480x320</text>
+                            <text x="120" y="175" text-anchor="middle" fill="#1A3A5A" font-size="12" opacity="0.3">IPS Display</text>
+
+                            <!-- Capacitive touch indicator -->
+                            <circle cx="120" cy="250" r="2" fill="#1A3A5A" opacity="0.5"/>
+                            <circle cx="120" cy="250" r="8" fill="none" stroke="#1A3A5A" stroke-width="0.5" opacity="0.3"/>
+                            <text x="120" y="257" text-anchor="middle" fill="#1A3A5A" font-size="6" opacity="0.3">Touch</text>
+
+                            <!-- USB Port (visible from front) -->
+                            <rect x="18" y="135" width="4" height="15" fill="#C0C0C0" stroke="#808080" stroke-width="1"/>
+                            <rect x="19" y="138" width="2" height="9" fill="#1A1A1A"/>
+                            <text x="10" y="143" text-anchor="end" fill="var(--text-primary)" font-size="8" font-weight="bold">USB</text>
+                            <text x="10" y="150" text-anchor="end" fill="#999999" font-size="5">Micro</text>
+
+                            <!-- SD Card Slot (top edge, visible) -->
+                            <rect x="85" y="18" width="50" height="4" fill="#4A4A4A" stroke="#2A2A2A" stroke-width="1" rx="1"/>
+                            <text x="110" y="15" text-anchor="middle" fill="#FFD700" font-size="7" font-weight="bold">uSD</text>
+
+                            <!-- Pin Header Labels -->
+                            <text x="-22" y="125" text-anchor="middle" fill="#FFD700" font-size="7" font-weight="bold" transform="rotate(-90, -22, 125)">GPIO HEADER</text>
+                            <text x="248" y="125" text-anchor="middle" fill="#FFD700" font-size="7" font-weight="bold" transform="rotate(90, 248, 125)">GPIO HEADER</text>
+
+                            <!-- Pin headers on sides with labels -->
+                            <g id="leftPinsBoard2">
+                                <rect x="18" y="50" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="52" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">3V3</text>
+                                <rect x="18" y="60" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="62" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">GND</text>
+                                <rect x="18" y="70" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="72" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO2</text>
+                                <rect x="18" y="80" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="82" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO4</text>
+                                <rect x="18" y="90" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="92" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO16</text>
+                                <rect x="18" y="100" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="102" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO17</text>
+                                <rect x="18" y="110" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="112" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO5</text>
+                                <rect x="18" y="120" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="122" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO18</text>
+                                <rect x="18" y="155" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="157" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO19</text>
+                                <rect x="18" y="165" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="167" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO21</text>
+                                <rect x="18" y="175" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="177" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO22</text>
+                                <rect x="18" y="185" width="4" height="2" fill="#D4AF37"/>
+                                <text x="14" y="187" text-anchor="end" fill="var(--text-primary)" font-size="6" font-weight="bold">IO23</text>
+                            </g>
+
+                            <g id="rightPinsBoard2">
+                                <rect x="218" y="50" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="52" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">GND</text>
+                                <rect x="218" y="60" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="62" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">RX</text>
+                                <rect x="218" y="70" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="72" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">TX</text>
+                                <rect x="218" y="80" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="82" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO15</text>
+                                <rect x="218" y="90" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="92" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO13</text>
+                                <rect x="218" y="100" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="102" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO12</text>
+                                <rect x="218" y="110" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="112" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO14</text>
+                                <rect x="218" y="120" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="122" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO27</text>
+                                <rect x="218" y="155" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="157" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO26</text>
+                                <rect x="218" y="165" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="167" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO25</text>
+                                <rect x="218" y="175" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="177" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO33</text>
+                                <rect x="218" y="185" width="4" height="2" fill="#D4AF37"/>
+                                <text x="226" y="187" text-anchor="start" fill="var(--text-primary)" font-size="6" font-weight="bold">IO32</text>
+                            </g>
+
+                            <!-- Board Labels -->
+                            <text x="120" y="295" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="bold">ESP32-3248S035 (Front)</text>
+                            <text x="120" y="310" text-anchor="middle" fill="var(--text-secondary)" font-size="9">3.5" Display Development Board</text>
+                        </svg>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="right-column">
+                        <div class="esp32-pinout">
+                            <h4 class="pinout-title">Pin Functions</h4>
+                            <div class="pinout-list">
+                                <div class="pin-item"><span class="pin-num">1</span><span class="pin-desc">GND - Ground</span></div>
+                                <div class="pin-item"><span class="pin-num">2</span><span class="pin-desc">3V3 - Power Supply</span></div>
+                                <div class="pin-item"><span class="pin-num">3</span><span class="pin-desc">EN - Enable</span></div>
+                                <div class="pin-item"><span class="pin-num">4</span><span class="pin-desc">SENSOR_VP - GPIO36</span></div>
+                                <div class="pin-item"><span class="pin-num">5</span><span class="pin-desc">SENSOR_VN - GPIO39</span></div>
+                                <div class="pin-item"><span class="pin-num">6</span><span class="pin-desc">GPIO34 - Input Only</span></div>
+                                <div class="pin-item"><span class="pin-num">7</span><span class="pin-desc">GPIO35 - Input Only</span></div>
+                                <div class="pin-item"><span class="pin-num">8</span><span class="pin-desc">GPIO32 - Touch9</span></div>
+                                <div class="pin-item"><span class="pin-num">9</span><span class="pin-desc">GPIO33 - Touch8</span></div>
+                                <div class="pin-item"><span class="pin-num">10</span><span class="pin-desc">GPIO25 - DAC1</span></div>
+                                <div class="pin-item"><span class="pin-num">11</span><span class="pin-desc">GPIO26 - DAC2</span></div>
+                                <div class="pin-item"><span class="pin-num">12</span><span class="pin-desc">GPIO27 - Touch7</span></div>
+                                <div class="pin-item"><span class="pin-num">13</span><span class="pin-desc">GPIO14 - Touch6</span></div>
+                                <div class="pin-item"><span class="pin-num">14</span><span class="pin-desc">GPIO12 - Touch5</span></div>
+                                <div class="pin-item"><span class="pin-num">15</span><span class="pin-desc">GND - Ground</span></div>
+                                <div class="pin-item"><span class="pin-num">16</span><span class="pin-desc">GPIO13 - Touch4</span></div>
+                                <div class="pin-item"><span class="pin-num">17</span><span class="pin-desc">SD2 - GPIO9</span></div>
+                                <div class="pin-item"><span class="pin-num">18</span><span class="pin-desc">SD3 - GPIO10</span></div>
+                                <div class="pin-item"><span class="pin-num">19</span><span class="pin-desc">CMD - GPIO11</span></div>
+                                <div class="pin-item"><span class="pin-num">20</span><span class="pin-desc">5V - Power Input</span></div>
+                                <div class="pin-item"><span class="pin-num">21</span><span class="pin-desc">CLK - GPIO6</span></div>
+                                <div class="pin-item"><span class="pin-num">22</span><span class="pin-desc">SD0 - GPIO7</span></div>
+                                <div class="pin-item"><span class="pin-num">23</span><span class="pin-desc">SD1 - GPIO8</span></div>
+                                <div class="pin-item"><span class="pin-num">24</span><span class="pin-desc">GPIO15 - Touch3</span></div>
+                                <div class="pin-item"><span class="pin-num">25</span><span class="pin-desc">GPIO2 - Touch2</span></div>
+                                <div class="pin-item"><span class="pin-num">26</span><span class="pin-desc">GPIO0 - Touch1</span></div>
+                                <div class="pin-item"><span class="pin-num">27</span><span class="pin-desc">GPIO4 - Touch0</span></div>
+                                <div class="pin-item"><span class="pin-num">28</span><span class="pin-desc">GPIO16 - RX2</span></div>
+                                <div class="pin-item"><span class="pin-num">29</span><span class="pin-desc">GPIO17 - TX2</span></div>
+                                <div class="pin-item"><span class="pin-num">30</span><span class="pin-desc">GPIO5 - VSPI SS</span></div>
+                                <div class="pin-item"><span class="pin-num">31</span><span class="pin-desc">GPIO18 - VSPI CLK</span></div>
+                                <div class="pin-item"><span class="pin-num">32</span><span class="pin-desc">GPIO19 - VSPI MISO</span></div>
+                                <div class="pin-item"><span class="pin-num">33</span><span class="pin-desc">GND - Ground</span></div>
+                                <div class="pin-item"><span class="pin-num">34</span><span class="pin-desc">GPIO21 - I2C SDA</span></div>
+                                <div class="pin-item"><span class="pin-num">35</span><span class="pin-desc">RXD0 - GPIO3</span></div>
+                                <div class="pin-item"><span class="pin-num">36</span><span class="pin-desc">TXD0 - GPIO1</span></div>
+                                <div class="pin-item"><span class="pin-num">37</span><span class="pin-desc">GPIO22 - I2C SCL</span></div>
+                                <div class="pin-item"><span class="pin-num">38</span><span class="pin-desc">GPIO23 - VSPI MOSI</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-row">
+                <div class="nav-controls">
+                    <button id="fullscreenToggle" class="fullscreen-toggle" title="Toggle Fullscreen">⛶</button>
+                    <a href="config.html" class="nav-link">⚙️ Settings</a>
+                    <button id="themeToggle" class="theme-toggle">🌙</button>
+                </div>
+                <div class="last-update">
+                    Updated: <span id="lastUpdate">Never</span>
+                </div>
+                <div class="device-info">
+                    Device: <span id="deviceId">cooler_monitor_01</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="theme.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
