@@ -1,3 +1,6 @@
+# claude
+.claude
+
 # PlatformIO
 .pio
 .vscode
@@ -10,3 +13,4 @@
 # OS files
 .DS_Store
 Thumbs.db
+nul

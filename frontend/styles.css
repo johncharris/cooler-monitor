@@ -133,7 +133,7 @@ h1 {
 
 .sensor-inputs-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(140px, 1fr));
+    grid-template-columns: repeat(5, minmax(93px, 1fr));
     gap: 2rem;
     width: 100%;
 }

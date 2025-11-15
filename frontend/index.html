@@ -32,27 +32,7 @@
                         <label for="ambientRelHum">Amb RH (%)</label>
                         <input type="number" id="ambientRelHum" step="0.1" placeholder="--" value="100">
                         <label for="ambientAbsHum">Amb AH (g/m³)</label>
-                        <input type="number" id="ambientAbsHum" step="0.1" placeholder="--" value="100">
-                    </div>
-                    <div class="sensor-input-group">
-                        <label>Temp Δ (%)</label>
-                        <div class="readonly-field-group">
-                            <div class="readonly-field-part" id="tempChangeAmbIn-stored">--</div>
-                            <div class="readonly-field-part" id="tempChangeAmbIn">--</div>
-                            <div class="readonly-field-part" id="tempChangeAmbIn-diff">--</div>
-                        </div>
-                        <label>RH Δ (%)</label>
-                        <div class="readonly-field-group">
-                            <div class="readonly-field-part" id="rhChangeAmbIn-stored">--</div>
-                            <div class="readonly-field-part" id="rhChangeAmbIn">--</div>
-                            <div class="readonly-field-part" id="rhChangeAmbIn-diff">--</div>
-                        </div>
-                        <label>AH Δ (%)</label>
-                        <div class="readonly-field-group">
-                            <div class="readonly-field-part" id="ahChangeAmbIn-stored">--</div>
-                            <div class="readonly-field-part" id="ahChangeAmbIn">--</div>
-                            <div class="readonly-field-part" id="ahChangeAmbIn-diff">--</div>
-                        </div>
+                        <div class="readonly-field" id="ambientAbsHum">--</div>
                     </div>
                     <div class="sensor-input-group">
                         <label for="insideTemp">Inside Temp (°F)</label>
@@ -60,27 +40,7 @@
                         <label for="insideRelHum">Inside RH (%)</label>
                         <input type="number" id="insideRelHum" step="0.1" placeholder="--" value="100">
                         <label for="insideAbsHum">Inside AH (g/m³)</label>
-                        <input type="number" id="insideAbsHum" step="0.1" placeholder="--" value="100">
-                    </div>
-                    <div class="sensor-input-group">
-                        <label>Temp Δ (%)</label>
-                        <div class="readonly-field-group">
-                            <div class="readonly-field-part" id="tempChangeInOut-stored">--</div>
-                            <div class="readonly-field-part" id="tempChangeInOut">--</div>
-                            <div class="readonly-field-part" id="tempChangeInOut-diff">--</div>
-                        </div>
-                        <label>RH Δ (%)</label>
-                        <div class="readonly-field-group">
-                            <div class="readonly-field-part" id="rhChangeInOut-stored">--</div>
-                            <div class="readonly-field-part" id="rhChangeInOut">--</div>
-                            <div class="readonly-field-part" id="rhChangeInOut-diff">--</div>
-                        </div>
-                        <label>AH Δ (%)</label>
-                        <div class="readonly-field-group">
-                            <div class="readonly-field-part" id="ahChangeInOut-stored">--</div>
-                            <div class="readonly-field-part" id="ahChangeInOut">--</div>
-                            <div class="readonly-field-part" id="ahChangeInOut-diff">--</div>
-                        </div>
+                        <div class="readonly-field" id="insideAbsHum">--</div>
                     </div>
                     <div class="sensor-input-group">
                         <label for="outputTemp">Out Temp (°F)</label>
@@ -88,7 +48,15 @@
                         <label for="outputRelHum">Out RH (%)</label>
                         <input type="number" id="outputRelHum" step="0.1" placeholder="--" value="100">
                         <label for="outputAbsHum">Out AH (g/m³)</label>
-                        <input type="number" id="outputAbsHum" step="0.1" placeholder="--" value="100">
+                        <div class="readonly-field" id="outputAbsHum">--</div>
+                    </div>
+                    <div class="sensor-input-group">
+                        <label for="percentTemp">Temp %</label>
+                        <div class="readonly-field" id="percentTemp">--</div>
+                        <label for="percentRH">RH %</label>
+                        <div class="readonly-field" id="percentRH">--</div>
+                        <label for="percentAH">AH %</label>
+                        <div class="readonly-field" id="percentAH">--</div>
                     </div>
                     <div class="sensor-input-group">
                         <label for="waterTemp">Water Temp (°F)</label>
@@ -101,7 +69,6 @@
                 </div>
                 <div class="reset-button-container">
                     <button id="resetButton" class="btn btn-reset">Reset All to 0°F</button>
-                    <button id="baselineButton" class="btn btn-baseline">Set Baseline</button>
                 </div>
             </section>
 

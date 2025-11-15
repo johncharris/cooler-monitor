@@ -28,8 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setupFullscreen();
     drawCoolerCrossSection();
     setupAbsoluteHumidityCalculations();
+    setupPercentageCalculations();
     setupResetButton();
-    setupBaselineButton();
     setupMouseCoordinates();
 });
 
@@ -879,37 +879,15 @@ function calculateAbsoluteHumidity(tempF, relHumidity) {
     return absHumidity;
 }
 
-// Calculate percentage change (inverted)
-// value1: first value
-// value2: second value
-// returns: percentage change from value1 to value2 (inverted)
-function calculatePercentChange(value1, value2) {
-    if (value1 === null || value1 === undefined || value2 === null || value2 === undefined) {
-        return null;
-    }
-    if (value1 === 0) {
-        return null; // Avoid division by zero
-    }
-    return ((value2 - value1) / value1) * 100 * -1;
-}
-
 // Setup automatic absolute humidity calculations
 function setupAbsoluteHumidityCalculations() {
     // Ambient sensor
     const ambientTempInput = document.getElementById('ambientTemp');
     const ambientRelHumInput = document.getElementById('ambientRelHum');
-    const ambientAbsHumInput = document.getElementById('ambientAbsHum');
+    const ambientAbsHumField = document.getElementById('ambientAbsHum');
     const insideTempInput = document.getElementById('insideTemp');
     const outputTempInput = document.getElementById('outputTemp');
     const outputRelHumInput = document.getElementById('outputRelHum');
-
-    // Display elements for percentage changes
-    const tempChangeAmbInDisplay = document.getElementById('tempChangeAmbIn');
-    const rhChangeAmbInDisplay = document.getElementById('rhChangeAmbIn');
-    const ahChangeAmbInDisplay = document.getElementById('ahChangeAmbIn');
-    const tempChangeInOutDisplay = document.getElementById('tempChangeInOut');
-    const rhChangeInOutDisplay = document.getElementById('rhChangeInOut');
-    const ahChangeInOutDisplay = document.getElementById('ahChangeInOut');
 
     function updateAmbientAbsHum() {
         const temp = parseFloat(ambientTempInput.value);
@@ -917,158 +895,29 @@ function setupAbsoluteHumidityCalculations() {
         const absHum = calculateAbsoluteHumidity(temp, relHum);
 
         if (absHum !== null && !isNaN(absHum)) {
-            ambientAbsHumInput.value = absHum.toFixed(2);
+            ambientAbsHumField.textContent = absHum.toFixed(2);
             // Update SVG display
             updateSensorValues('ambient', temp, relHum, absHum);
-        }
-    }
-
-    function updateAllPercentageChanges() {
-        // Load baseline from localStorage
-        let baseline = {};
-        try {
-            const storedBaseline = localStorage.getItem('sensorBaseline');
-            if (storedBaseline) {
-                baseline = JSON.parse(storedBaseline);
-            }
-        } catch (e) {
-            console.error('Error loading baseline:', e);
-        }
-
-        // Ambient to Inside changes
-        const ambientTemp = parseFloat(ambientTempInput.value);
-        const insideTemp = parseFloat(insideTempInput.value);
-        const ambientRH = parseFloat(ambientRelHumInput.value);
-        const insideRH = parseFloat(document.getElementById('insideRelHum').value);
-        const ambientAH = parseFloat(ambientAbsHumInput.value);
-        const insideAH = parseFloat(document.getElementById('insideAbsHum').value);
-
-        const tempChangeAmbIn = calculatePercentChange(ambientTemp, insideTemp);
-        const rhChangeAmbIn = calculatePercentChange(ambientRH, insideRH);
-        const ahChangeAmbIn = calculatePercentChange(ambientAH, insideAH);
-
-        updatePercentageField('tempChangeAmbIn', tempChangeAmbIn, baseline.tempChangeAmbIn);
-        updatePercentageField('rhChangeAmbIn', rhChangeAmbIn, baseline.rhChangeAmbIn);
-        updatePercentageField('ahChangeAmbIn', ahChangeAmbIn, baseline.ahChangeAmbIn);
-
-        // Inside to Output changes
-        const outputTemp = parseFloat(outputTempInput.value);
-        const outputRH = parseFloat(outputRelHumInput.value);
-        const outputAH = parseFloat(document.getElementById('outputAbsHum').value);
-
-        const tempChangeInOut = calculatePercentChange(insideTemp, outputTemp);
-        const rhChangeInOut = calculatePercentChange(insideRH, outputRH);
-        const ahChangeInOut = calculatePercentChange(insideAH, outputAH);
-
-        updatePercentageField('tempChangeInOut', tempChangeInOut, baseline.tempChangeInOut);
-        updatePercentageField('rhChangeInOut', rhChangeInOut, baseline.rhChangeInOut);
-        updatePercentageField('ahChangeInOut', ahChangeInOut, baseline.ahChangeInOut);
-    }
-
-    function updatePercentageField(fieldId, currentValue, storedValue) {
-        const currentEl = document.getElementById(fieldId);
-        const storedEl = document.getElementById(fieldId + '-stored');
-        const diffEl = document.getElementById(fieldId + '-diff');
-
-        // Check if this is a temperature delta field
-        const isTempDelta = fieldId.includes('tempChange');
-
-        if (isTempDelta) {
-            // For temperature delta fields, show actual temperatures
-            // Get the temperature inputs directly
-            const ambientTempEl = document.getElementById('ambientTemp');
-            const insideTempEl = document.getElementById('insideTemp');
-
-            // Get the temperature to track for each column
-            let targetTemp;
-            if (fieldId === 'tempChangeAmbIn') {
-                // Column 2: Track Ambient Temp (column 1)
-                targetTemp = ambientTempEl ? parseFloat(ambientTempEl.value) : NaN;
-            } else if (fieldId === 'tempChangeInOut') {
-                // Column 4: Track Inside Temp (column 3)
-                targetTemp = insideTempEl ? parseFloat(insideTempEl.value) : NaN;
-            }
-
-            // Update stored temperature
-            if (storedEl) {
-                if (storedValue && storedValue !== '--') {
-                    storedEl.textContent = storedValue;
-                } else {
-                    storedEl.textContent = '--';
-                }
-            }
-
-            // Update current temperature
-            if (currentEl) {
-                if (targetTemp !== null && !isNaN(targetTemp)) {
-                    currentEl.textContent = targetTemp.toFixed(1) + '°F';
-                } else {
-                    currentEl.textContent = '--';
-                }
-            }
-
-            // Calculate and update percentage difference
-            if (diffEl) {
-                if (storedValue && storedValue !== '--' && targetTemp !== null && !isNaN(targetTemp)) {
-                    const storedNum = parseFloat(storedValue.replace('°F', ''));
-                    if (storedNum !== 0) {
-                        const percentDiff = ((targetTemp - storedNum) / storedNum) * 100;
-                        diffEl.textContent = (percentDiff >= 0 ? '+' : '') + percentDiff.toFixed(1) + '%';
-                    } else {
-                        diffEl.textContent = '--';
-                    }
-                } else {
-                    diffEl.textContent = '--';
-                }
-            }
         } else {
-            // For RH and AH delta fields, show percentages as before
-            // Update current value
-            if (currentEl) {
-                currentEl.textContent = (currentValue !== null && !isNaN(currentValue))
-                    ? currentValue.toFixed(1) + '%' : '--';
-            }
+            ambientAbsHumField.textContent = '--';
+        }
 
-            // Update stored value
-            if (storedEl) {
-                if (storedValue && storedValue !== '--') {
-                    storedEl.textContent = storedValue;
-                } else {
-                    storedEl.textContent = '--';
-                }
-            }
-
-            // Calculate and update difference
-            if (diffEl) {
-                if (storedValue && storedValue !== '--' && currentValue !== null && !isNaN(currentValue)) {
-                    const storedNum = parseFloat(storedValue.replace('%', ''));
-                    const diff = currentValue - storedNum;
-                    diffEl.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%';
-                } else {
-                    diffEl.textContent = '--';
-                }
-            }
+        // Update AH percentage when ambient AH changes
+        if (window.updateAHPercentage) {
+            window.updateAHPercentage();
         }
     }
 
     if (ambientTempInput && ambientRelHumInput) {
-        ambientTempInput.addEventListener('input', () => {
-            updateAmbientAbsHum();
-            updateAllPercentageChanges();
-        });
-        ambientRelHumInput.addEventListener('input', () => {
-            updateAmbientAbsHum();
-            updateAllPercentageChanges();
-        });
-    }
-
-    if (ambientAbsHumInput) {
-        ambientAbsHumInput.addEventListener('input', updateAllPercentageChanges);
+        ambientTempInput.addEventListener('input', updateAmbientAbsHum);
+        ambientRelHumInput.addEventListener('input', updateAmbientAbsHum);
+        // Calculate initial value
+        updateAmbientAbsHum();
     }
 
     // Inside sensor
     const insideRelHumInput = document.getElementById('insideRelHum');
-    const insideAbsHumInput = document.getElementById('insideAbsHum');
+    const insideAbsHumField = document.getElementById('insideAbsHum');
 
     function updateInsideAbsHum() {
         const temp = parseFloat(insideTempInput.value);
@@ -1076,29 +925,23 @@ function setupAbsoluteHumidityCalculations() {
         const absHum = calculateAbsoluteHumidity(temp, relHum);
 
         if (absHum !== null && !isNaN(absHum)) {
-            insideAbsHumInput.value = absHum.toFixed(2);
+            insideAbsHumField.textContent = absHum.toFixed(2);
             // Update SVG display
             updateSensorValues('inside', temp, relHum, absHum);
+        } else {
+            insideAbsHumField.textContent = '--';
         }
     }
 
     if (insideTempInput && insideRelHumInput) {
-        insideTempInput.addEventListener('input', () => {
-            updateInsideAbsHum();
-            updateAllPercentageChanges();
-        });
-        insideRelHumInput.addEventListener('input', () => {
-            updateInsideAbsHum();
-            updateAllPercentageChanges();
-        });
-    }
-
-    if (insideAbsHumInput) {
-        insideAbsHumInput.addEventListener('input', updateAllPercentageChanges);
+        insideTempInput.addEventListener('input', updateInsideAbsHum);
+        insideRelHumInput.addEventListener('input', updateInsideAbsHum);
+        // Calculate initial value
+        updateInsideAbsHum();
     }
 
     // Output sensor
-    const outputAbsHumInput = document.getElementById('outputAbsHum');
+    const outputAbsHumField = document.getElementById('outputAbsHum');
 
     function updateOutputAbsHum() {
         const temp = parseFloat(outputTempInput.value);
@@ -1106,29 +949,25 @@ function setupAbsoluteHumidityCalculations() {
         const absHum = calculateAbsoluteHumidity(temp, relHum);
 
         if (absHum !== null && !isNaN(absHum)) {
-            outputAbsHumInput.value = absHum.toFixed(2);
+            outputAbsHumField.textContent = absHum.toFixed(2);
             // Update SVG display
             updateSensorValues('output', temp, relHum, absHum);
+        } else {
+            outputAbsHumField.textContent = '--';
+        }
+
+        // Update AH percentage when output AH changes
+        if (window.updateAHPercentage) {
+            window.updateAHPercentage();
         }
     }
 
     if (outputTempInput && outputRelHumInput) {
-        outputTempInput.addEventListener('input', () => {
-            updateOutputAbsHum();
-            updateAllPercentageChanges();
-        });
-        outputRelHumInput.addEventListener('input', () => {
-            updateOutputAbsHum();
-            updateAllPercentageChanges();
-        });
+        outputTempInput.addEventListener('input', updateOutputAbsHum);
+        outputRelHumInput.addEventListener('input', updateOutputAbsHum);
+        // Calculate initial value
+        updateOutputAbsHum();
     }
-
-    if (outputAbsHumInput) {
-        outputAbsHumInput.addEventListener('input', updateAllPercentageChanges);
-    }
-
-    // Initialize all percentage changes on page load
-    updateAllPercentageChanges();
 }
 
 // Setup reset button
@@ -1137,11 +976,11 @@ function setupResetButton() {
 
     if (resetButton) {
         resetButton.addEventListener('click', () => {
-            // Reset all sensor input fields to 0
+            // Reset all sensor input fields to 0 (AH fields are auto-calculated)
             const inputIds = [
-                'ambientTemp', 'ambientRelHum', 'ambientAbsHum',
-                'insideTemp', 'insideRelHum', 'insideAbsHum',
-                'outputTemp', 'outputRelHum', 'outputAbsHum',
+                'ambientTemp', 'ambientRelHum',
+                'insideTemp', 'insideRelHum',
+                'outputTemp', 'outputRelHum',
                 'waterTemp', 'waterOpacity', 'waterOther'
             ];
 
@@ -1159,63 +998,94 @@ function setupResetButton() {
     }
 }
 
-// Setup baseline button
-function setupBaselineButton() {
-    const baselineButton = document.getElementById('baselineButton');
+// Setup percentage calculations
+function setupPercentageCalculations() {
+    const ambientTempInput = document.getElementById('ambientTemp');
+    const outputTempInput = document.getElementById('outputTemp');
+    const ambientRelHumInput = document.getElementById('ambientRelHum');
+    const outputRelHumInput = document.getElementById('outputRelHum');
+    const ambientAbsHumInput = document.getElementById('ambientAbsHum');
+    const outputAbsHumInput = document.getElementById('outputAbsHum');
 
-    if (baselineButton) {
-        baselineButton.addEventListener('click', () => {
-            // Capture snapshot of all current percentage values
-            const percentageIds = [
-                'rhChangeAmbIn', 'ahChangeAmbIn',
-                'rhChangeInOut', 'ahChangeInOut'
-            ];
+    const percentTempField = document.getElementById('percentTemp');
+    const percentRHField = document.getElementById('percentRH');
+    const percentAHField = document.getElementById('percentAH');
 
-            const baseline = {};
-            percentageIds.forEach(id => {
-                const element = document.getElementById(id);
-                if (element) {
-                    baseline[id] = element.textContent;
-                }
-            });
+    // Temperature span: 50°F to 120°F (70°F range)
+    const TEMP_SPAN = 70;
+    // Humidity spans: 0 to 100 (% for RH, g/m³ for AH)
+    const HUMIDITY_SPAN = 100;
 
-            // Capture temperature values for temperature delta fields
-            const ambientTemp = parseFloat(document.getElementById('ambientTemp').value);
-            const insideTemp = parseFloat(document.getElementById('insideTemp').value);
+    function updateTempPercentage() {
+        const ambientTemp = parseFloat(ambientTempInput.value);
+        const outputTemp = parseFloat(outputTempInput.value);
 
-            // Column 2: Save Ambient Temp
-            if (!isNaN(ambientTemp)) {
-                baseline.tempChangeAmbIn = ambientTemp.toFixed(1) + '°F';
-            }
-            // Column 4: Save Inside Temp
-            if (!isNaN(insideTemp)) {
-                baseline.tempChangeInOut = insideTemp.toFixed(1) + '°F';
-            }
+        if (!isNaN(ambientTemp) && !isNaN(outputTemp)) {
+            // Calculate the temperature change
+            const tempChange = outputTemp - ambientTemp;
 
-            // Store baseline in localStorage
-            localStorage.setItem('sensorBaseline', JSON.stringify(baseline));
+            // Calculate percentage relative to the span
+            const percentage = (tempChange / TEMP_SPAN) * 100;
 
-            console.log('Baseline snapshot captured:', baseline);
-
-            // Trigger refresh of percentage fields to show updated baseline
-            if (typeof setupAbsoluteHumidityCalculations !== 'undefined') {
-                // Get the input elements
-                const ambientTempInput = document.getElementById('ambientTemp');
-                if (ambientTempInput) {
-                    // Trigger a recalculation by dispatching an input event
-                    ambientTempInput.dispatchEvent(new Event('input'));
-                }
-            }
-
-            // Visual feedback - briefly change button text
-            const originalText = baselineButton.textContent;
-            baselineButton.textContent = 'Baseline Set!';
-            baselineButton.style.backgroundColor = '#28a745';
-
-            setTimeout(() => {
-                baselineButton.textContent = originalText;
-                baselineButton.style.backgroundColor = '';
-            }, 2000);
-        });
+            percentTempField.textContent = percentage.toFixed(1) + '%';
+        } else {
+            percentTempField.textContent = '--';
+        }
     }
+
+    function updateRHPercentage() {
+        const ambientRH = parseFloat(ambientRelHumInput.value);
+        const outputRH = parseFloat(outputRelHumInput.value);
+
+        if (!isNaN(ambientRH) && !isNaN(outputRH)) {
+            // Calculate the RH change
+            const rhChange = outputRH - ambientRH;
+
+            // Calculate percentage relative to the span (0-100%)
+            const percentage = (rhChange / HUMIDITY_SPAN) * 100;
+
+            percentRHField.textContent = percentage.toFixed(1) + '%';
+        } else {
+            percentRHField.textContent = '--';
+        }
+    }
+
+    function updateAHPercentage() {
+        const ambientAH = parseFloat(ambientAbsHumInput.textContent);
+        const outputAH = parseFloat(outputAbsHumInput.textContent);
+
+        if (!isNaN(ambientAH) && !isNaN(outputAH)) {
+            // Calculate the AH change
+            const ahChange = outputAH - ambientAH;
+
+            // Calculate percentage relative to the span (0-100 g/m³)
+            const percentage = (ahChange / HUMIDITY_SPAN) * 100;
+
+            percentAHField.textContent = percentage.toFixed(1) + '%';
+        } else {
+            percentAHField.textContent = '--';
+        }
+    }
+
+    // Expose updateAHPercentage globally so AH calculations can trigger it
+    window.updateAHPercentage = updateAHPercentage;
+
+    // Temperature percentage listeners
+    if (ambientTempInput && outputTempInput) {
+        ambientTempInput.addEventListener('input', updateTempPercentage);
+        outputTempInput.addEventListener('input', updateTempPercentage);
+        updateTempPercentage();
+    }
+
+    // Relative humidity percentage listeners
+    if (ambientRelHumInput && outputRelHumInput) {
+        ambientRelHumInput.addEventListener('input', updateRHPercentage);
+        outputRelHumInput.addEventListener('input', updateRHPercentage);
+        updateRHPercentage();
+    }
+
+    // Absolute humidity percentage is triggered by temp/RH changes
+    // since AH is now auto-calculated from those values
+    updateAHPercentage();
 }
+
